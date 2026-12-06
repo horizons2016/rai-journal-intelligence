@@ -52,6 +52,7 @@ def src(sid, name, issn, is_oa, doaj, apc, cited, sf):
             "issn": [issn], "host_organization_name": "Synthetic Publisher", "homepage_url": None,
             "is_oa": is_oa, "is_in_doaj": doaj, "apc_usd": apc,
             "summary_stats": {"2yr_mean_citedness": cited, "h_index": 50}, "type": "journal",
+            "works_count": 1000,
             "topics": [{"count": 100, "subfield": {"display_name": sf}}]}
 
 
@@ -67,8 +68,19 @@ DOAJ = {"1111-1111": {"bibjson": {"apc": {"has_apc": True, "max": [{"currency": 
         "3333-3333": {"bibjson": {"apc": {"has_apc": True, "max": [{"currency": "USD", "price": 3000}]}}}}
 
 
+def works_endpoint(request):
+    if "group_by" in request.url.params:
+        counts = {}
+        for w in WORKS:
+            sid = w["primary_location"]["source"]["id"]
+            counts[sid] = counts.get(sid, 0) + 1
+        return httpx.Response(200, json={"meta": {"count": 500, "cost_usd": 0.001},
+                                         "group_by": [{"key": k, "count": v} for k, v in counts.items()]})
+    return httpx.Response(200, json={"meta": {"cost_usd": 0.001}, "results": WORKS})
+
+
 def mock_all(router):
-    router.get(f"{OA}/works").mock(return_value=httpx.Response(200, json={"results": WORKS}))
+    router.get(f"{OA}/works").mock(side_effect=works_endpoint)
     router.get(f"{OA}/sources").mock(return_value=httpx.Response(200, json={"results": SOURCES}))
 
     def doaj(request):
@@ -132,6 +144,16 @@ def test_verified_apc_and_evidence(client, respx_mock):
     assert s1["journal"]["apc_usd"]["retrieved_at"]
     assert len(s1["evidence"]) >= 2 and all(e["doi"] for e in s1["evidence"])
     assert 0 <= s1["match_score"] <= 100
+
+
+@respx.mock(assert_all_mocked=True)
+def test_min_citedness_constraint_and_cost_reported(client, respx_mock):
+    mock_all(respx_mock)
+    body = client.post("/api/v1/journals/search", json={**BENCH, "min_two_year_citedness": 5}).json()
+    names = [x["journal"]["name"]["value"] for x in body["recommendations"]]
+    assert "Synthetic Journal of Data Ecosystems" not in names   # citedness 4.0 < 5 → ineligible
+    assert "Synthetic Public Data Review" in names                # citedness 6.0
+    assert body["api_calls"] > 0 and body["api_cost_usd"] > 0
 
 
 def test_combine_excludes_missing_weight():

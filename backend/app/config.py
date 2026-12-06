@@ -13,6 +13,9 @@ class Settings(BaseSettings):
     http_timeout_s: float = 20.0
     works_per_query: int = 100
     max_queries: int = 6
+    candidate_pool: int = 60
+    min_core_total: int = 100
+    max_scored_candidates: int = 120
 
     # Provisional scoring weights (see MATCHING_METHODOLOGY.md). Must be evaluated empirically.
     w_topic: float = 0.40

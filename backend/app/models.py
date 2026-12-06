@@ -57,6 +57,8 @@ class SearchRequest(BaseModel):
     max_apc_usd: Optional[float] = PField(default=None, ge=0)
     access_model: AccessModel = AccessModel.any
     require_doaj: bool = False
+    min_two_year_citedness: Optional[float] = PField(
+        default=None, ge=0, description="Optional floor on OpenAlex 2-yr mean citedness (open proxy for impact)")
     from_year: int = PField(default=2018, ge=1950, le=2100)
     limit: int = PField(default=10, ge=1, le=30)
 
@@ -130,6 +132,8 @@ class SearchResponse(BaseModel):
     candidate_journals: int
     recommendations: list[Recommendation]
     excluded_ineligible: int
+    api_calls: int = 0
+    api_cost_usd: float = 0.0
     disclaimer: str = ("Match scores express topical and preference fit based on published "
                        "research. They are not a prediction or probability of acceptance.")
     generated_at: datetime = PField(default_factory=now)
