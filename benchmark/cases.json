@@ -1,0 +1,21 @@
+[
+  {
+    "id": "B01-oman-data-monetization",
+    "discipline": "Information systems / digital economy",
+    "request": {
+      "title": "Monetizing Data Through Collaborative Ecosystems in Oman",
+      "abstract": "This study explores opportunities, barriers and governance mechanisms for data monetization through collaborative ecosystems, focusing on institutional data sharing, innovation and economic value creation in Oman.",
+      "keywords": ["Data monetization", "Data sharing", "Digital economy", "Governance"],
+      "max_apc_usd": 1500,
+      "access_model": "any"
+    },
+    "comparison_journals": [
+      "Electronic Markets",
+      "Government Information Quarterly",
+      "Telecommunications Policy",
+      "Information Systems Management",
+      "Data & Policy"
+    ],
+    "note": "Comparison journals are evaluation candidates, NOT ground truth and NOT hardcoded in the engine."
+  }
+]
