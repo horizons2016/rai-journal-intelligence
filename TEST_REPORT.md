@@ -16,10 +16,21 @@ Environment: Python 3.13, FastAPI 0.165, httpx 0.29, respx (HTTP mocked).
 
 **These tests check engine logic only. They say nothing about recommendation quality.**
 
-### Live benchmark: **NOT RUN**
-Blocker: the development sandbox's network allowlist blocks api.openalex.org, doaj.org,
-api.crossref.org and www.ebi.ac.uk. Also, OpenAlex has required an API key since Feb 2026.
-No Precision@5, Recall@10, nDCG@10, latency or cost-per-search figures exist yet. None are claimed.
+### Live run 1: B01 Oman data monetization (2026-12-06 22:12 GST, no OpenAlex key)
+Real data from OpenAlex and DOAJ. Latency 2.24 s; 7 OpenAlex calls (est. USD 0.006); 473 works; 43 candidate journals; 10 excluded as ineligible.
+
+Comparison journals (evaluation candidates, not ground truth): **Electronic Markets ranked #5**
+(unverified: optional APC USD 3,590, hybrid). Government Information Quarterly, Telecommunications Policy,
+Information Systems Management and Data & Policy did **not** appear in the top 15.
+
+Top 5: J. of Open Innovation: Technology, Market and Complexity (eligible, APC USD 1,250, DOAJ);
+Ekonomika i Upravlenie; Communications of the AIS; Administrative Sciences; Electronic Markets.
+
+**Assessment: not good enough yet.** Defects found:
+1. Thin evidence: only 2–4 supporting works per journal, so retrieval recall is too low (6 queries × 100).
+2. Low-impact venues rank high on topical similarity alone (e.g. rank 2 with 2-yr citedness 0.31).
+3. Scope-fit values are low and noisy across the board.
+No Precision@5 / nDCG@10 is computed: there are no expert relevance judgments yet.
 
 ### Not yet tested
 Security and authorization (no auth yet), Arabic/English UI (no UI yet), metadata accuracy against
