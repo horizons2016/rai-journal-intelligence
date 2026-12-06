@@ -1,0 +1,15 @@
+.env
+*.env.local
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+node_modules/
+.next/
+benchmark/results/*.json
+!benchmark/results/.gitkeep
+# Never commit manuscripts or client data
+uploads/
+manuscripts/
+*.docx
+*.pdf

@@ -1,0 +1,17 @@
+services:
+  api:
+    build: ./backend
+    env_file: .env
+    ports: ["8000:8000"]
+    depends_on: [db]
+  db:
+    # Multi-arch image (works on Apple Silicon). Used from Phase 2 (registry, accounts, cases).
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: rji
+      POSTGRES_USER: rji
+      POSTGRES_PASSWORD: ${RJI_DB_PASSWORD:-change-me-locally}
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+volumes:
+  pgdata:
